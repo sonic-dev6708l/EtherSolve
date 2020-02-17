@@ -1,3 +1,5 @@
+package parseTree;
+
 import opcodes.InvalidOpcode;
 import opcodes.LogOpcode;
 import opcodes.Opcode;
@@ -15,7 +17,6 @@ import opcodes.controlFlowOpcodes.StopOpcode;
 import opcodes.environmentalOpcodes.*;
 import opcodes.stackOpcodes.*;
 import opcodes.systemOpcodes.*;
-import parseTree.Bytecode;
 
 import java.math.BigInteger;
 
@@ -49,12 +50,18 @@ public class BytecodeParser {
             } else {
                 // Treat the PUSH in different ways
                 int argumentNumber = byteOpcode - PUSH_OPCODE + 1;
-                // System.out.println(String.format("[%2d] 0x%x value = %d", i / 2, byteOpcode, argumentNumber));
                 // get the arguments of the PUSH
-                String strArgument = binary.substring(i + 2, i + 2 + argumentNumber*2);
-                BigInteger argument = new BigInteger(strArgument, 16);
-                result.addOpcode(new PushOpcode(i / 2, argumentNumber, argument));
-                i += argumentNumber * 2;
+                if (i + 2 + argumentNumber * 2 <= binary.length()){
+                    String strArgument = binary.substring(i + 2, i + 2 + argumentNumber*2);
+                    BigInteger argument = new BigInteger(strArgument, 16);
+                    result.addOpcode(new PushOpcode(i / 2, argumentNumber, argument));
+                    i += argumentNumber * 2;
+                } else {
+                    // The push has not enough data, then all the remaining bytes become remainingData
+                    result.setRemainingData(binary.substring(i));
+                    // breaks the loop
+                    i = binary.length();
+                }
             }
         }
 
